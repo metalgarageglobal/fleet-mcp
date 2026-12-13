@@ -1,0 +1,19 @@
+{
+  "name": "@metalgarageglobal/fleet-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Client guide and TypeScript sample for the GPS24h / MG Control read-only Fleet MCP",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "example": "tsx --env-file=.env examples/client.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
