@@ -4,7 +4,16 @@ Connect an external agent or a small TypeScript client to the **read-only** Flee
 
 This repository is **documentation and a sample client only**. It does not include the server. The server scopes every response to the vehicles already assigned to the account that owns the token.
 
+Product overview and setup UI (Spanish): [https://gps24h.cl/mcp#setup](https://gps24h.cl/mcp#setup)  
 Privacy: [https://gps24h.cl/privacidad](https://gps24h.cl/privacidad) (version **2.1** or later).
+
+## How to set up
+
+1. **Activate access** — Contact GPS24h (email / WhatsApp on [gps24h.cl/mcp](https://gps24h.cl/mcp)). You receive `MCP_URL` and a personal, revocable bearer token (Pro+ custom integration). Access is off until issued.
+2. **Configure your MCP client** — Add a remote MCP server with that URL and header `Authorization: Bearer <token>`. See [Connect from an agent](#connect-from-an-agent) below.
+3. **Ask about your fleet** — Natural-language questions (kilometers, expiring documents, latest position). The agent calls tools; you only see vehicles assigned to your account.
+
+Auth is **Bearer token**, not OAuth. Do not commit live URLs or tokens.
 
 ## What you get
 
@@ -56,6 +65,16 @@ Configure a remote MCP server with:
 
 After connecting, call `tools/list`. Do not hard-code tool schemas from this README if the server returns a different list.
 
+### MCP clients
+
+| Client | Notes |
+|--------|--------|
+| **Cursor (Grok Build)** | Add a remote MCP server with URL + `Authorization` Bearer header. |
+| **Claude Desktop** | Same idea in the product’s MCP config. |
+| **ChatGPT** | Use a connector / custom app that supports remote MCP with a bearer. |
+| **TypeScript script** | Use this repo’s sample (`examples/client.ts`). |
+| **Other** | Any HTTP MCP client: URL + Bearer. Methods `initialize`, `tools/list`, `tools/call`. |
+
 Example Cursor-style MCP config (replace values; do not commit secrets):
 
 ```json
@@ -92,4 +111,5 @@ The sample (`examples/client.ts`) uses MCP method names over HTTPS JSON-RPC (`in
 
 ## Support
 
-Product and privacy questions: [https://gps24h.cl/privacidad](https://gps24h.cl/privacidad) and the contact details on that page.
+- Setup (Spanish): [https://gps24h.cl/mcp#setup](https://gps24h.cl/mcp#setup)
+- Privacy and contact: [https://gps24h.cl/privacidad](https://gps24h.cl/privacidad)
