@@ -17,18 +17,20 @@ Auth is **Bearer token**, not OAuth. Do not commit live URLs or tokens.
 
 ## What you get
 
+Thirteen read-only tools. Every call is limited to devices, drivers, geofences, and fleet records already assigned to the token’s account.
+
 ### Vehicles and tracking (Conductor)
 
 | Tool | Purpose |
 |------|---------|
-| `list_devices` | Vehicles assigned to the account (optional `query` name filter) |
+| `list_devices` | Vehicles assigned to the account (optional `query` name filter); `unique_id` is masked (`****` + last 4) |
 | `get_latest_position` | Current position for one assigned vehicle (not route history); includes `maps` when coordinates exist |
 | `reverse_geocode` | Latitude/longitude → readable address + `maps` |
 | `get_kilometers` | Distance driven in a date range (max **7 days**); `distance_km` |
 | `list_trips` | Trips in a date range (max 7 days, capped) |
 | `list_stops` | Stops in a date range (max 7 days, capped) |
 | `list_events` | Events in a date range (max 7 days, capped) |
-| `list_drivers` | Drivers for the account, or drivers linked to one `device_id` |
+| `list_drivers` | Drivers for the account, or drivers linked to one `device_id`; `unique_id` is masked (`****` + last 4) |
 | `list_geofences` | Geofences by id/name/description (no geometry) |
 
 ### Fleet documents and maintenance (Administrador)
@@ -39,6 +41,18 @@ Auth is **Bearer token**, not OAuth. Do not commit live URLs or tokens.
 | `list_upcoming_alerts` | Upcoming document/maintenance expiry digest |
 | `list_maintenance_records` | Maintenance records for assigned vehicles (optional `days`) |
 | `list_alerts` | Configured expiry alerts for assigned entities |
+
+### Common tool arguments
+
+| Argument | Used by | Notes |
+|----------|---------|--------|
+| `device_id` | position, km, trips, stops, events, drivers | Integer from `list_devices` (`id`) |
+| `from` / `to` | km, trips, stops, events | ISO-8601 with timezone offset (e.g. `2026-12-13T00:00:00-03:00`); max span **7 days** |
+| `query` | `list_devices` | Optional case-insensitive name filter (max 80 chars) |
+| `days` | expiring documents, maintenance | 1–90 |
+| `latitude` / `longitude` | `reverse_geocode` | WGS84 |
+
+After connecting, call `tools/list` on the live server. Prefer that list over hard-coding schemas from this README.
 
 The integration is **off by default** on the server. A customer activates it with a **personal, revocable** bearer token. Revoking the token cuts access immediately.
 
@@ -62,8 +76,6 @@ Configure a remote MCP server with:
 
 - URL: `$MCP_URL` (always ends in **`/api/mcp`**, not `/mcp`)
 - Header: `Authorization: Bearer $MCP_TOKEN`
-
-After connecting, call `tools/list`. Do not hard-code tool schemas from this README if the server returns a different list.
 
 > **Note:** Cursor / Grok Build docs sometimes show `http://localhost:3000/mcp` as a generic remote-MCP example. That path is **not** Fleet MCP. Use the HTTPS URL you were given (`…/api/mcp`).
 
@@ -116,8 +128,28 @@ Inline token (local only; do not commit):
 ```
 
 4. **Fully restart** Grok Build / Cursor after changing `mcp.json` or exporting a new env var (`envFile` is **not** used for remote `url` servers).
-5. In **Settings → MCP** (or Customize), confirm `fleet` is connected / green.
-6. In Agent chat, ask something like “list my vehicles” so it can call `list_devices`.
+5. In **Settings → Customize → MCPs**, confirm `fleet` is **Connected** (green) with tools enabled:
+
+![Connected MCP servers including fleet (13 tools)](docs/assets/mcp-connected.webp)
+
+6. Open the `fleet` entry to review the tool list and write permissions (Fleet MCP is read-only on the server; client “Writes” settings do not grant mutating fleet APIs):
+
+![Configure fleet: Connected status and tool list](docs/assets/mcp-configure-fleet.webp)
+
+7. In Agent chat, ask in natural language. The agent discovers tools and calls them for you:
+
+![Agent listing vehicles and answering daily kilometers via fleet MCP](docs/assets/mcp-agent-chat.webp)
+
+### Example prompts
+
+| You ask | Typical tools |
+|---------|----------------|
+| “List the vehicles on my account” | `list_devices` |
+| “How many km has the Subaru Outback driven today?” | `list_devices` → `get_kilometers` |
+| “Where is device 27 right now?” | `get_latest_position` (optional `reverse_geocode`) |
+| “Trips for that vehicle since Monday” | `list_trips` |
+| “Documents expiring in the next 30 days” | `list_expiring_documents` |
+| “Upcoming maintenance / expiry alerts” | `list_upcoming_alerts` / `list_alerts` |
 
 Smoke test without the IDE:
 
@@ -154,6 +186,7 @@ The sample (`examples/client.ts`) uses MCP method names over HTTPS JSON-RPC (`in
 - Use HTTPS only.
 - Treat the token like a password; rotate or revoke it if it leaks.
 - The server must refuse device ids that are not assigned to the token’s account — even if a model invents them.
+- Device/driver `unique_id` values in tool responses are masked (`****` + last 4). Phone numbers are not returned. Use `id` / `device_id` to identify vehicles.
 - Do not paste live coordinates, plates, or tokens into public issues or this repository.
 
 ## Support
