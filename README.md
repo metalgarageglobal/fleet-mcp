@@ -60,22 +60,47 @@ export MCP_TOKEN="your-token-here"
 
 Configure a remote MCP server with:
 
-- URL: `$MCP_URL`
+- URL: `$MCP_URL` (always ends in **`/api/mcp`**, not `/mcp`)
 - Header: `Authorization: Bearer $MCP_TOKEN`
 
 After connecting, call `tools/list`. Do not hard-code tool schemas from this README if the server returns a different list.
+
+> **Note:** Cursor / Grok Build docs sometimes show `http://localhost:3000/mcp` as a generic remote-MCP example. That path is **not** Fleet MCP. Use the HTTPS URL you were given (`…/api/mcp`).
 
 ### MCP clients
 
 | Client | Notes |
 |--------|--------|
-| **Grok Build (formerly Cursor)** | Add a remote MCP server with URL + `Authorization` Bearer header. |
+| **Grok Build (formerly Cursor)** | Remote MCP in `mcp.json` with URL + `Authorization` Bearer. See [Grok Build / Cursor](#grok-build--cursor) below. |
 | **Claude Desktop** | Same idea in the product’s MCP config. |
 | **ChatGPT** | Use a connector / custom app that supports remote MCP with a bearer. |
 | **TypeScript script** | Use this repo’s sample (`examples/client.ts`). |
 | **Other** | Any HTTP MCP client: URL + Bearer. Methods `initialize`, `tools/list`, `tools/call`. |
 
-Example Grok Build–style MCP config (replace values; do not commit secrets):
+### Grok Build / Cursor
+
+1. Get `MCP_URL` and `MCP_TOKEN` from GPS24h (or, on a demo/lab instance, from whoever runs `php artisan mcp:issue-token`).
+2. Open **global** config `~/.cursor/mcp.json` (all projects) or **project** config `.cursor/mcp.json` (this workspace only).
+3. Add a remote server entry. Prefer an environment variable so the token is not stored in the file:
+
+```json
+{
+  "mcpServers": {
+    "fleet": {
+      "url": "https://example.invalid/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:FLEET_MCP_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+```bash
+export FLEET_MCP_TOKEN='your-token-here'
+```
+
+Inline token (local only; do not commit):
 
 ```json
 {
@@ -89,6 +114,28 @@ Example Grok Build–style MCP config (replace values; do not commit secrets):
   }
 }
 ```
+
+4. **Fully restart** Grok Build / Cursor after changing `mcp.json` or exporting a new env var (`envFile` is **not** used for remote `url` servers).
+5. In **Settings → MCP** (or Customize), confirm `fleet` is connected / green.
+6. In Agent chat, ask something like “list my vehicles” so it can call `list_devices`.
+
+Smoke test without the IDE:
+
+```bash
+curl -sS -X POST "$MCP_URL" \
+  -H "Authorization: Bearer $MCP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+| Response | Likely cause |
+|----------|----------------|
+| `503` | Server has `MCP_ENABLED=false` |
+| `401` | Missing/invalid token |
+| `200` + tool list | Endpoint OK; fix IDE config if Cursor still fails |
+| Connection error | Wrong host, TLS, or firewall |
+
+If the IDE fails after a good `curl`, open **Output → MCP Logs**.
 
 Exact config keys depend on your agent product. The protocol methods are standard MCP over HTTP JSON-RPC: `initialize`, `tools/list`, `tools/call`.
 
