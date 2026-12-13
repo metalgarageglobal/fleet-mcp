@@ -69,13 +69,13 @@ After connecting, call `tools/list`. Do not hard-code tool schemas from this REA
 
 | Client | Notes |
 |--------|--------|
-| **Cursor (Grok Build)** | Add a remote MCP server with URL + `Authorization` Bearer header. |
+| **Grok Build (formerly Cursor)** | Add a remote MCP server with URL + `Authorization` Bearer header. |
 | **Claude Desktop** | Same idea in the product’s MCP config. |
 | **ChatGPT** | Use a connector / custom app that supports remote MCP with a bearer. |
 | **TypeScript script** | Use this repo’s sample (`examples/client.ts`). |
 | **Other** | Any HTTP MCP client: URL + Bearer. Methods `initialize`, `tools/list`, `tools/call`. |
 
-Example Cursor-style MCP config (replace values; do not commit secrets):
+Example Grok Build–style MCP config (replace values; do not commit secrets):
 
 ```json
 {
