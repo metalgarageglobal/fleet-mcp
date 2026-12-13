@@ -4,17 +4,34 @@ Connect an external agent or a small TypeScript client to the **read-only** Flee
 
 This repository is **documentation and a sample client only**. It does not include the server. The server scopes every response to the vehicles already assigned to the account that owns the token.
 
-Privacy: [https://gps24h.cl/privacidad](https://gps24h.cl/privacidad) (version 2.1 or later).
+Privacy: [https://gps24h.cl/privacidad](https://gps24h.cl/privacidad) (version **2.1** or later).
 
 ## What you get
 
+### Vehicles and tracking (Conductor)
+
 | Tool | Purpose |
 |------|---------|
-| `list_devices` | Vehicles assigned to the account |
-| `get_latest_position` | Current position for one assigned vehicle (not route history) |
-| `list_alerts` | Document / maintenance expiry alerts for assigned entities |
+| `list_devices` | Vehicles assigned to the account (optional `query` name filter) |
+| `get_latest_position` | Current position for one assigned vehicle (not route history); includes `maps` when coordinates exist |
+| `reverse_geocode` | Latitude/longitude → readable address + `maps` |
+| `get_kilometers` | Distance driven in a date range (max **7 days**); `distance_km` |
+| `list_trips` | Trips in a date range (max 7 days, capped) |
+| `list_stops` | Stops in a date range (max 7 days, capped) |
+| `list_events` | Events in a date range (max 7 days, capped) |
+| `list_drivers` | Drivers for the account, or drivers linked to one `device_id` |
+| `list_geofences` | Geofences by id/name/description (no geometry) |
 
-The integration is **off by default**. A customer activates it with a **personal, revocable** bearer token. Revoking the token cuts access immediately.
+### Fleet documents and maintenance (Administrador)
+
+| Tool | Purpose |
+|------|---------|
+| `list_expiring_documents` | Documents expiring within N days (1–90); metadata only |
+| `list_upcoming_alerts` | Upcoming document/maintenance expiry digest |
+| `list_maintenance_records` | Maintenance records for assigned vehicles (optional `days`) |
+| `list_alerts` | Configured expiry alerts for assigned entities |
+
+The integration is **off by default** on the server. A customer activates it with a **personal, revocable** bearer token. Revoking the token cuts access immediately.
 
 Metal Garage Global does **not** sell this data and does **not** use these queries to train AI models. If your agent runs outside Chile, that transfer is described in the privacy policy and happens only by your instruction for the contracted monitoring service.
 
