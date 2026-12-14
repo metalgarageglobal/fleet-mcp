@@ -24,12 +24,12 @@ Thirteen read-only tools. Every call is limited to devices, drivers, geofences, 
 | Tool | Purpose |
 |------|---------|
 | `list_devices` | Vehicles assigned to the account (optional `query` name filter); `unique_id` is masked (`****` + last 4) |
-| `get_latest_position` | Current position for one assigned vehicle (not route history); includes `maps` when coordinates exist |
+| `get_latest_position` | Current position for one assigned vehicle (not route history); includes `maps` when coordinates exist; includes `report` (MG Control route deep link) |
 | `reverse_geocode` | Latitude/longitude → readable address + `maps` |
-| `get_kilometers` | Distance driven in a date range (max **7 days**); `distance_km` |
-| `list_trips` | Trips in a date range (max 7 days, capped) |
-| `list_stops` | Stops in a date range (max 7 days, capped) |
-| `list_events` | Events in a date range (max 7 days, capped) |
+| `get_kilometers` | Distance driven in a date range (max **7 days**); `distance_km`; includes `report` (summary deep link) |
+| `list_trips` | Trips in a date range (max 7 days, capped); includes `report` (trips deep link) |
+| `list_stops` | Stops in a date range (max 7 days, capped); includes `report` (stops deep link) |
+| `list_events` | Events in a date range (max 7 days, capped); includes `report` (events deep link) |
 | `list_drivers` | Drivers for the account, or drivers linked to one `device_id`; `unique_id` is masked (`****` + last 4) |
 | `list_geofences` | Geofences by id/name/description (no geometry) |
 
@@ -51,6 +51,8 @@ Thirteen read-only tools. Every call is limited to devices, drivers, geofences, 
 | `query` | `list_devices` | Optional case-insensitive name filter (max 80 chars) |
 | `days` | expiring documents, maintenance | 1–90 |
 | `latitude` / `longitude` | `reverse_geocode` | WGS84 |
+
+Report tools also return a top-level `report` string: an absolute MG Control URL (`/reports?type=…&deviceId=…[&from=&to=]&autoGenerate=true`). Share it when answering so the user can open the same view in the app (they must be logged in; the MCP token does not authenticate the browser).
 
 After connecting, call `tools/list` on the live server. Prefer that list over hard-coding schemas from this README.
 
