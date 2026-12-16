@@ -86,7 +86,8 @@ Configure a remote MCP server with:
 | Client | Notes |
 |--------|--------|
 | **Grok Build (formerly Cursor)** | Remote MCP in `mcp.json` with URL + `Authorization` Bearer. See [Grok Build / Cursor](#grok-build--cursor) below. |
-| **Claude Desktop** | Same idea in the product’s MCP config. |
+| **Grok Bot** | Phone app, once that remote server is connected. See [On a phone](#on-a-phone). |
+| **Claude** | Desktop uses the product’s MCP config. The phone app is shown in [On a phone](#on-a-phone). |
 | **ChatGPT** | Use a connector / custom app that supports remote MCP with a bearer. |
 | **TypeScript script** | Use this repo’s sample (`examples/client.ts`). |
 | **Other** | Any HTTP MCP client: URL + Bearer. Methods `initialize`, `tools/list`, `tools/call`. |
@@ -141,6 +142,18 @@ Inline token (local only; do not commit):
 7. In Agent chat, ask in natural language. The agent discovers tools and calls them for you:
 
 ![Agent listing vehicles and answering daily kilometers via fleet MCP](docs/assets/mcp-agent-chat.webp)
+
+### On a phone
+
+The same questions work in the phone apps after the remote MCP server is connected.
+
+**Grok Bot** — the agent answers where the units are and groups the fleet by country and vehicle type:
+
+![Grok Bot on a phone: latest positions grouped by country and vehicle type](docs/assets/grok-bot-2.webp)
+
+**Claude** — the chat shows the Gps24h MCP call and a table of vehicles in Chile and Argentina by type:
+
+![Claude on a phone: vehicles grouped by country and type via Gps24h MCP](docs/assets/claude.webp)
 
 ### Example prompts
 
