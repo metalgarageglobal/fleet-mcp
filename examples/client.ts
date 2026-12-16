@@ -82,14 +82,30 @@ async function main(): Promise<void> {
     tools.tools.map((tool) => tool.name).join(", ")
   );
 
-  const devices = await mcpCall(
+  const devicesResult = await mcpCall(
     url,
     token,
     "tools/call",
     { name: "list_devices", arguments: {} },
     3
   );
-  console.log("list_devices:", JSON.stringify(devices, null, 2));
+
+  const content = (devicesResult as { content?: { text?: string }[] })?.content?.[0]?.text;
+  if (content) {
+    try {
+      const parsed = JSON.parse(content) as {
+        total?: number;
+        returned?: number;
+        truncated?: boolean;
+      };
+      console.log(
+        `list_devices summary: total=${parsed.total} returned=${parsed.returned} truncated=${parsed.truncated}`
+      );
+    } catch {
+      // fall through to full dump
+    }
+  }
+  console.log("list_devices:", JSON.stringify(devicesResult, null, 2));
 }
 
 main().catch((error) => {

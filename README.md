@@ -23,7 +23,7 @@ Thirteen read-only tools. Every call is limited to devices, drivers, geofences, 
 
 | Tool | Purpose |
 |------|---------|
-| `list_devices` | Vehicles assigned to the account (optional `query` name filter); `unique_id` is masked (`****` + last 4) |
+| `list_devices` | Vehicles assigned to the account (optional `query` name filter). `total` is the full match count; the `devices` array may be truncated (`returned` / `truncated`)—narrow with `query`. `unique_id` is masked (`****` + last 4) |
 | `get_latest_position` | Current position for one assigned vehicle (not route history); includes `maps` when coordinates exist; includes `report` (MG Control route deep link) |
 | `reverse_geocode` | Latitude/longitude → readable address + `maps` |
 | `get_kilometers` | Distance driven in a date range (max **7 days**); `distance_km`; includes `report` (summary deep link) |
@@ -48,7 +48,7 @@ Thirteen read-only tools. Every call is limited to devices, drivers, geofences, 
 |----------|---------|--------|
 | `device_id` | position, km, trips, stops, events, drivers | Integer from `list_devices` (`id`) |
 | `from` / `to` | km, trips, stops, events | ISO-8601 with timezone offset (e.g. `2026-12-13T00:00:00-03:00`); max span **7 days** |
-| `query` | `list_devices` | Optional case-insensitive name filter (max 80 chars) |
+| `query` | `list_devices` | Optional case-insensitive name filter (max 80 chars). Use when `truncated` is true or to resolve a named vehicle |
 | `days` | expiring documents, maintenance | 1–90 |
 | `latitude` / `longitude` | `reverse_geocode` | WGS84 |
 
